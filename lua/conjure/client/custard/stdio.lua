@@ -13,7 +13,7 @@ local str = autoload("conjure.nfnl.string")
 local text = autoload("conjure.text")
 local ts = autoload("conjure.tree-sitter")
 local M = define("conjure.client.custard.stdio")
-config.merge({client = {custard = {stdio = {mapping = {start = "cs", stop = "cS", interrupt = "ei"}, command = "npx custard repl", prompt_pattern = "\n?[-_%w.[]/()]+:%d+:[.>][.>][.>] "}}}})
+config.merge({client = {custard = {stdio = {mapping = {start = "cs", stop = "cS", interrupt = "ei"}, command = "custard repl", prompt_pattern = "\n?[-_%w.[]/()]+:%d+:[.>][.>][.>] "}}}})
 if config["get-in"]({"mapping", "enable_defaults"}) then
   config.merge({client = {racket = {stdio = {mapping = {start = "cs", stop = "cS", interrupt = "ei"}}}}})
 else
@@ -53,7 +53,7 @@ M["eval-str"] = function(opts)
       opts["on-result"](str.join("\n", a.mapcat(format_message, msgs)))
       return a["run!"](display_result, msgs)
     end
-    return repl.send(opts.code, _7_, {["batch?"] = true})
+    return repl.send((opts.code .. "\n"), _7_, {["batch?"] = true})
   end
   return with_repl_or_warn(_6_)
 end
@@ -94,7 +94,7 @@ M.enter = function()
   if (repl and not log["log-buf?"](path)) then
     local function _13_()
     end
-    return repl.send((":load " .. path), _13_)
+    return repl.send((":load " .. path .. "\n"), _13_)
   else
     return nil
   end
@@ -119,7 +119,7 @@ M.start = function()
         log.append({(M["comment-prefix"] .. "process exited with signal " .. signal)})
       else
       end
-      return stop()
+      return M.stop()
     end
     local function _20_(msg)
       return display_result(msg)
@@ -136,6 +136,9 @@ M["on-filetype"] = function()
   return mapping.buf("CustardInterrupt", cfg({"mapping", "interrupt"}), M.interrupt, {desc = "Interrupt the current evaluation"})
 end
 M["on-exit"] = function()
-  return stop()
+  return M.stop()
+end
+local function send_code_to_repl(repl, code, cb, opts)
+  return repl.send((code .. "\n"), cb, opts)
 end
 return M

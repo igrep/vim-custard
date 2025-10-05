@@ -19,7 +19,7 @@
      {:mapping {:start "cs"
                 :stop "cS"
                 :interrupt "ei"}
-      :command "npx custard repl"
+      :command "custard repl"
       :prompt_pattern "\n?[-_%w.[]/()]+:%d+:[.>][.>][.>] "}}}})
 
 (when (config.get-in [:mapping :enable_defaults])
@@ -57,7 +57,7 @@
   (with-repl-or-warn
     (fn [repl]
       (repl.send
-        opts.code
+        (.. opts.code "\n")
         (fn [msgs]
           (when (and (= 1 (a.count msgs))
                      (= "" (a.get-in msgs [1 :out])))
@@ -95,7 +95,7 @@
         path (nvim.fn.expand "%:p")]
     (when (and repl (not (log.log-buf? path)))
       (repl.send
-        (.. ":load " path)
+        (.. ":load " path "\n")
         (fn [])))))
 
 (fn M.start []
@@ -126,7 +126,7 @@
              (log.append [(.. M.comment-prefix "process exited with code " code)]))
            (when (and (= :number (type signal)) (> signal 0))
              (log.append [(.. M.comment-prefix "process exited with signal " signal)]))
-           (stop))
+           (M.stop))
 
          :on-stray-output
          (fn [msg]
@@ -152,6 +152,9 @@
     {:desc "Interrupt the current evaluation"}))
 
 (fn M.on-exit []
-  (stop))
+  (M.stop))
+
+(fn send-code-to-repl [repl code cb opts]
+  (repl.send (.. code "\n") cb opts))
 
 M
