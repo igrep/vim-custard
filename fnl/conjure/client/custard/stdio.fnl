@@ -20,7 +20,7 @@
                 :stop "cS"
                 :interrupt "ei"}
       :command "custard repl"
-      :prompt_pattern "\n?[-_%w.[]/()]+:%d+:[.>][.>][.>] "}}}})
+      :prompt_pattern "\n?%C+:%d+:>>> "}}}})
 
 (when (config.get-in [:mapping :enable_defaults])
   (config.merge
@@ -74,7 +74,8 @@
       (repl.send-signal :sigint))))
 
 (fn M.doc-str [opts]
-  (M.eval-str (a.update opts :code #(.. ",doc " $1))))
+  ; Not supported so far
+  (M.eval-str (a.update opts :code #(.. ":doc " $1))))
 
 (fn display-repl-status [status]
   (let [repl (state :repl)]
@@ -153,8 +154,5 @@
 
 (fn M.on-exit []
   (M.stop))
-
-(fn send-code-to-repl [repl code cb opts]
-  (repl.send (.. code "\n") cb opts))
 
 M

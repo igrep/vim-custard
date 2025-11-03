@@ -13,7 +13,7 @@ local str = autoload("conjure.nfnl.string")
 local text = autoload("conjure.text")
 local ts = autoload("conjure.tree-sitter")
 local M = define("conjure.client.custard.stdio")
-config.merge({client = {custard = {stdio = {mapping = {start = "cs", stop = "cS", interrupt = "ei"}, command = "custard repl", prompt_pattern = "\n?[-_%w.[]/()]+:%d+:[.>][.>][.>] "}}}})
+config.merge({client = {custard = {stdio = {mapping = {start = "cs", stop = "cS", interrupt = "ei"}, command = "custard repl", prompt_pattern = "\n?%C+:%d+:>>> "}}}})
 if config["get-in"]({"mapping", "enable_defaults"}) then
   config.merge({client = {racket = {stdio = {mapping = {start = "cs", stop = "cS", interrupt = "ei"}}}}})
 else
@@ -66,7 +66,7 @@ M.interrupt = function()
 end
 M["doc-str"] = function(opts)
   local function _10_(_241)
-    return (",doc " .. _241)
+    return (":doc " .. _241)
   end
   return M["eval-str"](a.update(opts, "code", _10_))
 end
@@ -137,8 +137,5 @@ M["on-filetype"] = function()
 end
 M["on-exit"] = function()
   return M.stop()
-end
-local function send_code_to_repl(repl, code, cb, opts)
-  return repl.send((code .. "\n"), cb, opts)
 end
 return M
